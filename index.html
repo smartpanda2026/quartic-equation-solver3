@@ -1,0 +1,164 @@
+import numpy as np
+import matplotlib.pyplot as plt
+from numpy.polynomial import Polynomial
+import cmath
+
+def solve_quartic(a, b, c, d, e):
+    """
+    Solve quartic equation: a*x^4 + b*x^3 + c*x^2 + d*x + e = 0
+    Returns list of roots (real and complex)
+    """
+    if a == 0:
+        raise ValueError("This is not a quartic equation (a cannot be 0)")
+    
+    # Using numpy's polynomial roots
+    coeffs = [a, b, c, d, e]
+    roots = Polynomial(coeffs).roots()
+    
+    # Sort roots for consistent display
+    roots = sorted(roots, key=lambda x: (x.real, x.imag))
+    
+    return roots
+
+def evaluate_quartic(a, b, c, d, e, x):
+    """Evaluate quartic at given x values"""
+    return a*x**4 + b*x**3 + c*x**2 + d*x + e
+
+def plot_quartic(a, b, c, d, e, roots):
+    """
+    Plot the quartic function and highlight roots
+    """
+    # Create figure with two subplots
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 6))
+    
+    # Real roots
+    real_roots = [root for root in roots if abs(root.imag) < 1e-10]
+    real_roots_real = [root.real for root in real_roots]
+    
+    # Determine plot range for real part
+    if real_roots_real:
+        x_min = min(real_roots_real) - 2
+        x_max = max(real_roots_real) + 2
+    else:
+        x_min, x_max = -5, 5
+    
+    # Generate x values for plotting real function
+    x_vals = np.linspace(x_min, x_max, 1000)
+    y_vals = evaluate_quartic(a, b, c, d, e, x_vals)
+    
+    # Plot 1: Real function with roots marked
+    ax1.plot(x_vals, y_vals, 'b-', linewidth=2, label='f(x)')
+    ax1.axhline(y=0, color='k', linestyle='--', alpha=0.3)
+    ax1.axvline(x=0, color='k', linestyle='--', alpha=0.3)
+    ax1.grid(True, alpha=0.3)
+    
+    # Mark real roots
+    for root in real_roots_real:
+        ax1.plot(root, 0, 'ro', markersize=8, label='Root' if root == real_roots_real[0] else '')
+    
+    ax1.set_xlabel('x', fontsize=12)
+    ax1.set_ylabel('f(x)', fontsize=12)
+    ax1.set_title('Quartic Function (Real Domain)', fontsize=14)
+    ax1.legend()
+    
+    # Plot 2: Complex roots on complex plane
+    for root in roots:
+        marker = 'ro' if abs(root.imag) < 1e-10 else 'bo'
+        label = None
+        if len([r for r in roots if abs(r.imag) < 1e-10]) > 0 and abs(root.imag) < 1e-10:
+            if root == real_roots[0]:
+                label = 'Real Roots'
+        else:
+            if root == roots[0]:
+                label = 'Complex Roots'
+        
+        ax2.plot(root.real, root.imag, marker, markersize=8, label=label)
+    
+    ax2.axhline(y=0, color='k', linestyle='--', alpha=0.3)
+    ax2.axvline(x=0, color='k', linestyle='--', alpha=0.3)
+    ax2.grid(True, alpha=0.3)
+    ax2.set_xlabel('Real Part', fontsize=12)
+    ax2.set_ylabel('Imaginary Part', fontsize=12)
+    ax2.set_title('Roots in Complex Plane', fontsize=14)
+    ax2.legend()
+    ax2.axis('equal')
+    
+    plt.tight_layout()
+    plt.show()
+
+def print_roots(roots):
+    """Pretty print the roots"""
+    print("\n" + "="*50)
+    print("ROOTS OF THE QUARTIC EQUATION:")
+    print("="*50)
+    
+    for i, root in enumerate(roots, 1):
+        if abs(root.imag) < 1e-10:
+            print(f"Root {i}: {root.real:.6f}")
+        elif abs(root.real) < 1e-10:
+            print(f"Root {i}: {root.imag:.6f}i")
+        else:
+            print(f"Root {i}: {root.real:.6f} + {root.imag:.6f}i")
+    
+    # Count real roots
+    real_roots = [r for r in roots if abs(r.imag) < 1e-10]
+    print(f"\nNumber of real roots: {len(real_roots)}")
+    print(f"Number of complex roots: {len(roots) - len(real_roots)}")
+
+def main():
+    # Example quartic equations to try
+    
+    print("QUARTIC EQUATION SOLVER")
+    print("Form: a*x⁴ + b*x³ + c*x² + d*x + e = 0")
+    print("\nExample equations:")
+    print("1. x⁴ - 5x² + 4 = 0  → (x²-1)(x²-4) = 0")
+    print("2. x⁴ - 1 = 0         → (x²-1)(x²+1) = 0")
+    print("3. x⁴ + 2x³ - 7x² - 8x + 12 = 0")
+    print("4. x⁴ + x² + 1 = 0")
+    
+    # Choose one of the examples or enter custom coefficients
+    choice = input("\nSelect example (1-4) or enter 'c' for custom: ")
+    
+    if choice == '1':
+        a, b, c, d, e = 1, 0, -5, 0, 4
+    elif choice == '2':
+        a, b, c, d, e = 1, 0, 0, 0, -1
+    elif choice == '3':
+        a, b, c, d, e = 1, 2, -7, -8, 12
+    elif choice == '4':
+        a, b, c, d, e = 1, 0, 1, 0, 1
+    elif choice.lower() == 'c':
+        print("\nEnter coefficients:")
+        a = float(input("a (coefficient of x⁴): "))
+        b = float(input("b (coefficient of x³): "))
+        c = float(input("c (coefficient of x²): "))
+        d = float(input("d (coefficient of x¹): "))
+        e = float(input("e (constant term): "))
+    else:
+        print("Invalid choice. Using example 1.")
+        a, b, c, d, e = 1, 0, -5, 0, 4
+    
+    # Display the equation
+    print(f"\nEquation: {a}·x⁴ + {b}·x³ + {c}·x² + {d}·x + {e} = 0")
+    
+    # Solve the quartic
+    try:
+        roots = solve_quartic(a, b, c, d, e)
+        print_roots(roots)
+        
+        # Plot the function and roots
+        plot_quartic(a, b, c, d, e, roots)
+        
+        # Verification
+        print("\n" + "="*50)
+        print("VERIFICATION (plugging roots back into equation):")
+        print("="*50)
+        for i, root in enumerate(roots, 1):
+            result = evaluate_quartic(a, b, c, d, e, root)
+            print(f"Root {i}: f(x) = {result:.2e} (should be close to 0)")
+            
+    except ValueError as e:
+        print(f"Error: {e}")
+
+if __name__ == "__main__":
+    main()
